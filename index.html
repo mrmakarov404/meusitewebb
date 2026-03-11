@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presença Digital — Sites que Convertem</title>
+<meta name="description" content="Crio sites modernos, rápidos e elegantes que transformam visitantes em clientes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --bg-elevated: #0a0a0a;
+    --bg-card: #111111;
+    --bg-subtle: #080808;
+    --white: #ffffff;
+    --gray-100: #e5e5e5;
+    --gray-200: #d4d4d4;
+    --gray-300: #a3a3a3;
+    --gray-400: #737373;
+    --gray-500: #525252;
+    --gray-600: #3a3a3a;
+    --gray-700: #262626;
+    --gray-800: #1a1a1a;
+    --gray-900: #111111;
+    --accent: #25D366;
+    --accent-dim: rgba(37, 211, 102, 0.15);
+    --accent-glow: rgba(37, 211, 102, 0.08);
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: 'Outfit', -apple-system, sans-serif;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  html {
+    scroll-behavior: smooth; font-size: 16px;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--sans); color: var(--white);
+    background: var(--bg); overflow-x: hidden; line-height: 1.6;
+  }
+
+  /* LOADER */
+  .loader {
+    position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.8s var(--ease-out-expo), visibility 0.8s;
+  }
+  .loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .loader-line { width: 60px; height: 1px; background: var(--gray-600); position: relative; overflow: hidden; }
+  .loader-line::after {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%; background: var(--accent);
+    animation: loaderSlide 1s ease-in-out infinite;
+  }
+  @keyframes loaderSlide { 0%{left:-100%} 100%{left:100%} }
+
+  /* SCROLL PROGRESS */
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: var(--accent); z-index: 200;
+    transform-origin: left; transform: scaleX(0);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 24px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.5s var(--ease-out-expo); background: transparent;
+  }
+  nav.scrolled {
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    padding: 16px 48px; border-bottom: 1px solid var(--gray-700);
+  }
+  .nav-logo {
+    font-family: var(--sans); font-weight: 700; font-size: 1.1rem;
+    letter-spacing: -0.03em; color: var(--white); text-decoration: none;
+    opacity: 0; transform: translateY(-10px);
+    animation: fadeDown 0.8s var(--ease-out-expo) 1.2s forwards;
+  }
+  .nav-cta {
+    font-family: var(--sans); font-size: 0.8rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--bg); background: var(--white);
+    padding: 12px 28px; border-radius: 100px; text-decoration: none;
+    transition: all 0.4s var(--ease-out-expo);
+    opacity: 0; transform: translateY(-10px);
+    animation: fadeDown 0.8s var(--ease-out-expo) 1.4s forwards;
+  }
+  .nav-cta:hover { background: var(--gray-100); transform: scale(1.03); }
+
+  /* ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 1s var(--ease-out-expo), transform 1s var(--ease-out-expo);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  @keyframes fadeDown { to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(60px)} to{opacity:1;transform:translateY(0)} }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    padding: 140px 24px 80px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute;
+    top: -30%; left: 50%; transform: translateX(-50%);
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 60%, var(--bg) 100%);
+    pointer-events: none;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-label {
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gray-400); margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 1s var(--ease-out-expo) 1.6s forwards;
+  }
+  .hero-title {
+    font-family: var(--sans); font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.05; letter-spacing: -0.04em;
+    color: var(--white); max-width: 900px; margin-bottom: 28px;
+    opacity: 0; animation: fadeUp 1s var(--ease-out-expo) 1.8s forwards;
+  }
+  .hero-title em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent) 0%, #7af5a5 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-subtitle {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    line-height: 1.7; color: var(--gray-300);
+    max-width: 560px; margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 1s var(--ease-out-expo) 2s forwards;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--sans); font-size: 1rem; font-weight: 600;
+    color: var(--bg); background: var(--accent);
+    padding: 18px 40px; border-radius: 100px; text-decoration: none;
+    transition: all 0.4s var(--ease-out-expo);
+    opacity: 0; animation: fadeUp 1s var(--ease-out-expo) 2.2s forwards;
+    box-shadow: 0 4px 40px rgba(37,211,102,0.3);
+  }
+  .hero-cta:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 8px 60px rgba(37,211,102,0.45);
+  }
+  .hero-cta svg { width: 20px; height: 20px; fill: currentColor; }
+  .hero-quote {
+    margin-top: 80px;
+    font-family: var(--serif); font-style: italic; font-weight: 300;
+    font-size: 0.95rem; color: var(--gray-500);
+    max-width: 480px; line-height: 1.7;
+    opacity: 0; animation: fadeUp 1s var(--ease-out-expo) 2.5s forwards;
+  }
+  .hero-quote span {
+    display: block; font-style: normal; font-family: var(--sans);
+    font-weight: 500; font-size: 0.75rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray-500); margin-top: 12px;
+  }
+
+  /* SECTIONS */
+  section { padding: 120px 24px; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 20px;
+  }
+  .section-title {
+    font-family: var(--sans); font-weight: 700;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.1; letter-spacing: -0.035em;
+    color: var(--white); margin-bottom: 24px;
+  }
+  .section-text {
+    font-family: var(--serif); font-weight: 300;
+    font-size: 1.1rem; line-height: 1.8;
+    color: var(--gray-300); max-width: 600px;
+  }
+
+  /* PROBLEM */
+  .problem { background: var(--bg-elevated); border-top: 1px solid var(--gray-800); border-bottom: 1px solid var(--gray-800); }
+  .problem-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center; margin-top: 60px;
+  }
+  .problem-stats { display: flex; flex-direction: column; gap: 40px; }
+  .stat-item { position: relative; padding-left: 24px; }
+  .stat-item::before {
+    content: ''; position: absolute; left: 0; top: 4px;
+    width: 3px; height: 100%;
+    background: linear-gradient(180deg, var(--accent), transparent); border-radius: 2px;
+  }
+  .stat-number {
+    font-family: var(--sans); font-weight: 800; font-size: 2.4rem;
+    letter-spacing: -0.03em; color: var(--white); line-height: 1; margin-bottom: 6px;
+  }
+  .stat-desc { font-family: var(--sans); font-weight: 400; font-size: 0.9rem; color: var(--gray-400); line-height: 1.5; }
+
+  /* SOLUTION */
+  .solution-grid {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 24px; margin-top: 60px;
+  }
+  .solution-card {
+    padding: 40px 32px; border: 1px solid var(--gray-700);
+    border-radius: 16px; transition: all 0.5s var(--ease-out-expo);
+    position: relative; overflow: hidden; background: var(--bg-card);
+  }
+  .solution-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  .solution-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    border-color: var(--gray-600);
+  }
+  .solution-card:hover::before { transform: scaleX(1); }
+  .card-icon {
+    width: 48px; height: 48px; border-radius: 12px; background: var(--gray-800);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px; font-size: 1.2rem; transition: background 0.4s ease;
+  }
+  .solution-card:hover .card-icon { background: var(--accent-dim); }
+  .card-title { font-family: var(--sans); font-weight: 600; font-size: 1.05rem; color: var(--white); margin-bottom: 10px; }
+  .card-text { font-family: var(--sans); font-weight: 400; font-size: 0.88rem; color: var(--gray-400); line-height: 1.6; }
+
+  /* PHILOSOPHY */
+  .philosophy {
+    background: var(--bg-subtle); text-align: center;
+    position: relative; overflow: hidden; padding: 140px 24px;
+    border-top: 1px solid var(--gray-800); border-bottom: 1px solid var(--gray-800);
+  }
+  .philosophy::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%); width: 700px; height: 700px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .philosophy .section-title { max-width: 700px; margin: 0 auto 80px; }
+
+  .philosophy-cards {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 48px; max-width: 900px; margin: 0 auto; position: relative; z-index: 1;
+  }
+
+  .phil-card {
+    background: var(--bg-card); border: 1px solid var(--gray-700);
+    border-radius: 20px; padding: 48px 36px 40px; text-align: center;
+    transition: all 0.5s var(--ease-out-expo);
+  }
+  .phil-card:hover {
+    border-color: var(--gray-600); transform: translateY(-4px);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+  }
+
+  .phil-portrait {
+    width: 160px; height: 160px; margin: 0 auto 32px;
+    position: relative; border-radius: 50%; overflow: hidden;
+    background: var(--gray-800); border: 2px solid var(--gray-600);
+  }
+  .phil-portrait svg { width: 100%; height: 100%; }
+
+  .phil-card blockquote {
+    font-family: var(--serif); font-style: italic; font-weight: 300;
+    font-size: 1rem; line-height: 1.7; color: var(--gray-200); margin-bottom: 20px;
+  }
+  .phil-card cite {
+    font-family: var(--sans); font-style: normal; font-weight: 600;
+    font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+  }
+
+  /* DELIVERABLES */
+  .deliverables { background: var(--bg-elevated); border-top: 1px solid var(--gray-800); }
+  .deliverables-list {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-top: 60px; max-width: 700px;
+  }
+  .deliver-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px; border-radius: 12px;
+    transition: all 0.4s var(--ease-out-expo);
+  }
+  .deliver-item:hover { background: var(--gray-800); }
+  .deliver-check {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent-dim);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .deliver-check svg {
+    width: 14px; height: 14px; stroke: var(--accent);
+    fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .deliver-text { font-family: var(--sans); font-weight: 500; font-size: 0.95rem; color: var(--gray-200); }
+
+  /* MANIFESTO */
+  .manifesto {
+    text-align: center; background: var(--bg-subtle);
+    border-top: 1px solid var(--gray-800); border-bottom: 1px solid var(--gray-800);
+  }
+  .manifesto-text {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(1.3rem,3vw,2rem); line-height: 1.6;
+    color: var(--gray-200); max-width: 750px; margin: 0 auto;
+  }
+  .manifesto-text + .manifesto-text { margin-top: 40px; color: var(--gray-400); font-size: clamp(1.1rem,2.5vw,1.5rem); }
+
+  /* FINAL CTA */
+  .final-cta {
+    text-align: center; padding: 140px 24px;
+    position: relative; overflow: hidden;
+  }
+  .final-cta::before {
+    content: ''; position: absolute; bottom: -10%; left: 50%;
+    transform: translateX(-50%); width: 1000px; height: 600px;
+    background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .final-cta .section-title { max-width: 650px; margin: 0 auto 20px; font-size: clamp(2rem,4.5vw,3.4rem); }
+  .final-cta .section-text { max-width: 500px; margin: 0 auto 48px; text-align: center; }
+  .cta-button-large {
+    display: inline-flex; align-items: center; gap: 14px;
+    font-family: var(--sans); font-size: 1.1rem; font-weight: 600;
+    color: var(--bg); background: var(--accent);
+    padding: 22px 52px; border-radius: 100px; text-decoration: none;
+    transition: all 0.4s var(--ease-out-expo);
+    box-shadow: 0 4px 40px rgba(37,211,102,0.3); position: relative;
+  }
+  .cta-button-large:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 12px 60px rgba(37,211,102,0.5);
+  }
+  .cta-button-large svg { width: 22px; height: 22px; fill: currentColor; }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 60px 24px; border-top: 1px solid var(--gray-800); }
+  .footer-signature {
+    font-family: var(--sans); font-weight: 300; font-style: italic;
+    font-size: 1.4rem; color: var(--gray-300); margin-bottom: 20px; letter-spacing: 0.04em;
+  }
+  .footer-copy { font-family: var(--sans); font-weight: 400; font-size: 0.75rem; color: var(--gray-500); letter-spacing: 0.05em; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    nav.scrolled { padding: 14px 24px; }
+    .problem-grid { grid-template-columns: 1fr; gap: 48px; }
+    .solution-grid { grid-template-columns: 1fr; gap: 16px; }
+    .deliverables-list { grid-template-columns: 1fr; }
+    .philosophy-cards { grid-template-columns: 1fr; gap: 32px; max-width: 400px; }
+    section { padding: 80px 24px; }
+  }
+  @media (max-width: 600px) {
+    .hero { padding: 120px 20px 60px; }
+    .hero-title { font-size: 2.2rem; }
+    .nav-cta { font-size: 0.7rem; padding: 10px 20px; }
+    .solution-card { padding: 28px 24px; }
+    .cta-button-large { padding: 18px 36px; font-size: 1rem; }
+    .final-cta { padding: 100px 20px; }
+    .phil-card { padding: 36px 24px 32px; }
+    .phil-portrait { width: 120px; height: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader"><div class="loader-line"></div></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">Davi Lucas</a>
+  <a href="https://wa.me/5586998011376" target="_blank" class="nav-cta">Falar no WhatsApp</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-label">Design · Estratégia · Resultado</p>
+  <h1 class="hero-title">Seu negócio merece mais do que um site.<br>Ele merece <em>presença digital</em>.</h1>
+  <p class="hero-subtitle">Eu crio sites modernos, rápidos e elegantes que transformam visitantes em clientes.</p>
+  <a href="https://wa.me/5586998011376" target="_blank" class="hero-cta">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Falar no WhatsApp
+  </a>
+  <p class="hero-quote">"O design não é apenas o que parece e o que se sente. O design é como funciona."<span>Steve Jobs</span></p>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">O Problema</p>
+      <h2 class="section-title">Sua empresa existe.<br>Mas o Google não sabe disso.</h2>
+      <p class="section-text">Muitas empresas ainda dependem apenas das redes sociais. Mas quando alguém procura no Google, elas simplesmente não existem. Sem um site profissional, você perde clientes todos os dias — sem perceber.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-stats">
+        <div class="stat-item reveal reveal-delay-1">
+          <p class="stat-number">97%</p>
+          <p class="stat-desc">dos consumidores pesquisam online antes de comprar de uma empresa local</p>
+        </div>
+        <div class="stat-item reveal reveal-delay-2">
+          <p class="stat-number">75%</p>
+          <p class="stat-desc">julgam a credibilidade de uma empresa com base no design do seu site</p>
+        </div>
+        <div class="stat-item reveal reveal-delay-3">
+          <p class="stat-number">0,05s</p>
+          <p class="stat-desc">é o tempo que o visitante leva para formar a primeira impressão sobre sua empresa</p>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2" style="display:flex;align-items:center;justify-content:center;">
+        <svg width="280" height="280" viewBox="0 0 280 280" fill="none">
+          <circle cx="140" cy="140" r="138" stroke="var(--gray-700)" stroke-width="0.5"/>
+          <circle cx="140" cy="140" r="100" stroke="var(--gray-700)" stroke-width="0.5"/>
+          <circle cx="140" cy="140" r="60" stroke="var(--gray-700)" stroke-width="0.5"/>
+          <circle cx="140" cy="140" r="20" fill="var(--accent)" opacity="0.15"/>
+          <circle cx="140" cy="140" r="6" fill="var(--accent)" opacity="0.6">
+            <animate attributeName="r" values="6;10;6" dur="3s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.6;0.3;0.6" dur="3s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="solution">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">A Solução</p>
+      <h2 class="section-title">Tecnologia, design e estratégia<br>em cada pixel.</h2>
+      <p class="section-text">Eu crio sites que não apenas impressionam visualmente — eles são construídos para converter visitantes em clientes reais.</p>
+    </div>
+    <div class="solution-grid">
+      <div class="solution-card reveal reveal-delay-1">
+        <div class="card-icon">◎</div>
+        <h3 class="card-title">Design Profissional</h3>
+        <p class="card-text">Estética de alto nível inspirada nas maiores empresas de tecnologia do mundo.</p>
+      </div>
+      <div class="solution-card reveal reveal-delay-2">
+        <div class="card-icon">⚡</div>
+        <h3 class="card-title">Carregamento Rápido</h3>
+        <p class="card-text">Performance otimizada para que nenhum visitante desista por lentidão.</p>
+      </div>
+      <div class="solution-card reveal reveal-delay-3">
+        <div class="card-icon">📱</div>
+        <h3 class="card-title">Otimizado para Mobile</h3>
+        <p class="card-text">Perfeito em qualquer tela — celular, tablet ou desktop.</p>
+      </div>
+      <div class="solution-card reveal reveal-delay-1">
+        <div class="card-icon">💬</div>
+        <h3 class="card-title">Botão para WhatsApp</h3>
+        <p class="card-text">Integração direta para que o cliente fale com você com um toque.</p>
+      </div>
+      <div class="solution-card reveal reveal-delay-2">
+        <div class="card-icon">📍</div>
+        <h3 class="card-title">Google Maps Integrado</h3>
+        <p class="card-text">Seu cliente encontra a localização da sua empresa facilmente.</p>
+      </div>
+      <div class="solution-card reveal reveal-delay-3">
+        <div class="card-icon">↗</div>
+        <h3 class="card-title">Feito para Converter</h3>
+        <p class="card-text">Cada elemento posicionado estrategicamente para gerar ação.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section class="philosophy">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Filosofia</p>
+      <h2 class="section-title">Onde tecnologia encontra filosofia e estética.</h2>
+    </div>
+    <div class="philosophy-cards">
+
+      <!-- Steve Jobs -->
+      <div class="phil-card reveal reveal-delay-1">
+        <div class="phil-portrait">
+          <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="jbg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1c1c1c"/>
+                <stop offset="100%" stop-color="#0a0a0a"/>
+              </linearGradient>
+              <linearGradient id="jskin" x1="30%" y1="0%" x2="70%" y2="100%">
+                <stop offset="0%" stop-color="#f5dcc4"/>
+                <stop offset="100%" stop-color="#e8c9a8"/>
+              </linearGradient>
+            </defs>
+            <rect width="160" height="160" fill="url(#jbg)"/>
+            <!-- Turtleneck body -->
+            <path d="M38 160 L38 118 Q80 100 122 118 L122 160" fill="#111" stroke="#2a2a2a" stroke-width="0.5"/>
+            <path d="M54 122 Q80 112 106 122 L106 116 Q80 106 54 116Z" fill="#191919"/>
+            <path d="M58 118 Q80 110 102 118" stroke="#2a2a2a" stroke-width="0.4" fill="none"/>
+            <!-- Neck -->
+            <rect x="68" y="96" width="24" height="22" rx="6" fill="url(#jskin)" opacity="0.9"/>
+            <!-- Face -->
+            <ellipse cx="80" cy="72" rx="32" ry="36" fill="url(#jskin)"/>
+            <!-- Jaw line -->
+            <path d="M48 72 Q50 102 80 108 Q110 102 112 72" fill="url(#jskin)"/>
+            <!-- Hair -->
+            <path d="M48 62 Q46 28 80 24 Q114 28 112 62 Q108 40 80 38 Q52 40 48 62Z" fill="#3a3a3a"/>
+            <path d="M46 58 Q48 52 52 48" stroke="#444" stroke-width="0.5" fill="none"/>
+            <!-- Anime eyes -->
+            <ellipse cx="66" cy="68" rx="5.5" ry="6" fill="#1a1a1a"/>
+            <ellipse cx="94" cy="68" rx="5.5" ry="6" fill="#1a1a1a"/>
+            <!-- Eye highlights -->
+            <circle cx="64" cy="66" r="2" fill="white" opacity="0.85"/>
+            <circle cx="92" cy="66" r="2" fill="white" opacity="0.85"/>
+            <circle cx="68" cy="70" r="0.8" fill="white" opacity="0.5"/>
+            <circle cx="96" cy="70" r="0.8" fill="white" opacity="0.5"/>
+            <!-- Upper eyelids -->
+            <path d="M59 62 Q66 58 73 63" stroke="#444" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <path d="M87 63 Q94 58 101 62" stroke="#444" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <!-- Nose -->
+            <path d="M80 72 L77 84 Q80 86.5 83 84Z" fill="#dbb99a" opacity="0.5"/>
+            <!-- Slight stoic smile -->
+            <path d="M72 94 Q80 99 88 94" stroke="#c4967a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <!-- Round glasses -->
+            <circle cx="66" cy="68" r="14" stroke="#555" stroke-width="1.2" fill="none"/>
+            <circle cx="94" cy="68" r="14" stroke="#555" stroke-width="1.2" fill="none"/>
+            <line x1="80" y1="68" x2="80" y2="68" stroke="#555" stroke-width="1.2"/>
+            <path d="M79 68 L81 68" stroke="#555" stroke-width="1"/>
+            <line x1="52" y1="68" x2="46" y2="63" stroke="#555" stroke-width="0.8"/>
+            <line x1="108" y1="68" x2="114" y2="63" stroke="#555" stroke-width="0.8"/>
+            <!-- Subtle shadow under chin -->
+            <ellipse cx="80" cy="108" rx="18" ry="4" fill="#000" opacity="0.15"/>
+          </svg>
+        </div>
+        <blockquote>"O design não é apenas o que parece e o que se sente. O design é como funciona."</blockquote>
+        <cite>Steve Jobs</cite>
+      </div>
+
+      <!-- Elon Musk -->
+      <div class="phil-card reveal reveal-delay-2">
+        <div class="phil-portrait">
+          <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ebg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1c1c1c"/>
+                <stop offset="100%" stop-color="#0a0a0a"/>
+              </linearGradient>
+              <linearGradient id="eskin" x1="30%" y1="0%" x2="70%" y2="100%">
+                <stop offset="0%" stop-color="#f2dbc2"/>
+                <stop offset="100%" stop-color="#e6c8a6"/>
+              </linearGradient>
+            </defs>
+            <rect width="160" height="160" fill="url(#ebg)"/>
+            <!-- Black t-shirt / jacket -->
+            <path d="M34 160 L34 118 Q80 98 126 118 L126 160" fill="#0e0e0e"/>
+            <path d="M34 118 Q56 106 80 102 Q104 106 126 118" stroke="#222" stroke-width="0.5" fill="none"/>
+            <!-- Collar / t-shirt neckline -->
+            <path d="M62 108 Q72 100 80 99 Q88 100 98 108" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
+            <!-- Jacket lapels -->
+            <path d="M34 118 L54 112 L58 125 L34 140" fill="#141414" stroke="#222" stroke-width="0.3"/>
+            <path d="M126 118 L106 112 L102 125 L126 140" fill="#141414" stroke="#222" stroke-width="0.3"/>
+            <!-- Neck -->
+            <rect x="68" y="92" width="24" height="18" rx="5" fill="url(#eskin)" opacity="0.9"/>
+            <!-- Face - slightly angular/square jaw -->
+            <ellipse cx="80" cy="68" rx="30" ry="34" fill="url(#eskin)"/>
+            <!-- Jaw - more angular -->
+            <path d="M50 68 Q52 98 80 104 Q108 98 110 68" fill="url(#eskin)"/>
+            <!-- Hair - short, swept to side -->
+            <path d="M50 60 Q48 30 80 26 Q112 30 110 60 Q106 40 80 38 Q54 40 50 60Z" fill="#4a3a2a"/>
+            <!-- Hair detail - swept right -->
+            <path d="M52 52 Q55 38 70 34 Q60 40 54 50" fill="#3e3020" opacity="0.6"/>
+            <path d="M60 46 Q68 34 84 32 Q74 38 64 46" fill="#3e3020" opacity="0.4"/>
+            <path d="M108 55 Q106 42 92 36 Q102 42 106 52" fill="#55432f" opacity="0.4"/>
+            <!-- Forehead line -->
+            <path d="M56 54 Q68 50 80 50 Q92 50 104 54" stroke="#d9b896" stroke-width="0.4" fill="none" opacity="0.3"/>
+            <!-- Anime eyes - confident, slightly narrow -->
+            <ellipse cx="66" cy="66" rx="5" ry="5.5" fill="#2a4a3a"/>
+            <ellipse cx="94" cy="66" rx="5" ry="5.5" fill="#2a4a3a"/>
+            <!-- Pupils -->
+            <ellipse cx="66" cy="66" rx="3" ry="3.5" fill="#1a1a1a"/>
+            <ellipse cx="94" cy="66" rx="3" ry="3.5" fill="#1a1a1a"/>
+            <!-- Eye highlights -->
+            <circle cx="64" cy="64" r="2" fill="white" opacity="0.85"/>
+            <circle cx="92" cy="64" r="2" fill="white" opacity="0.85"/>
+            <circle cx="68" cy="68" r="0.8" fill="white" opacity="0.4"/>
+            <circle cx="96" cy="68" r="0.8" fill="white" opacity="0.4"/>
+            <!-- Upper eyelids - slightly hooded -->
+            <path d="M58 60 Q66 56 74 61" stroke="#5a4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <path d="M86 61 Q94 56 102 60" stroke="#5a4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <!-- Lower lash line -->
+            <path d="M60 70 Q66 72 72 70" stroke="#c4a888" stroke-width="0.5" fill="none" opacity="0.4"/>
+            <path d="M88 70 Q94 72 100 70" stroke="#c4a888" stroke-width="0.5" fill="none" opacity="0.4"/>
+            <!-- Eyebrows - strong, slightly arched -->
+            <path d="M56 56 Q64 51 74 55" stroke="#4a3a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M86 55 Q96 51 104 56" stroke="#4a3a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Nose - distinct -->
+            <path d="M80 70 L77 82 Q80 84.5 83 82Z" fill="#d9b896" opacity="0.45"/>
+            <path d="M76 82 Q80 85 84 82" stroke="#c4a080" stroke-width="0.6" fill="none" opacity="0.4"/>
+            <!-- Smile - confident, slight smirk -->
+            <path d="M68 92 Q76 97 80 97 Q84 97 92 92" stroke="#c4967a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <!-- Upper lip -->
+            <path d="M70 91 Q76 89 80 89.5 Q84 89 90 91" stroke="#b8876a" stroke-width="0.6" fill="none" opacity="0.3"/>
+            <!-- Chin dimple hint -->
+            <ellipse cx="80" cy="100" rx="3" ry="1.5" fill="#d4af8a" opacity="0.15"/>
+            <!-- Ears -->
+            <ellipse cx="49" cy="70" rx="4" ry="7" fill="url(#eskin)" opacity="0.7"/>
+            <ellipse cx="111" cy="70" rx="4" ry="7" fill="url(#eskin)" opacity="0.7"/>
+            <!-- Subtle shadow -->
+            <ellipse cx="80" cy="106" rx="16" ry="3" fill="#000" opacity="0.12"/>
+          </svg>
+        </div>
+        <blockquote>"Grandes empresas são construídas sobre grandes produtos."</blockquote>
+        <cite>Elon Musk</cite>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- DELIVERABLES -->
+<section class="deliverables">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Entregas</p>
+      <h2 class="section-title">O que você recebe.</h2>
+      <p class="section-text">Cada projeto é entregue com atenção obsessiva aos detalhes — porque excelência não é opcional.</p>
+    </div>
+    <div class="deliverables-list">
+      <div class="deliver-item reveal reveal-delay-1"><div class="deliver-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="deliver-text">Site profissional completo</span></div>
+      <div class="deliver-item reveal reveal-delay-2"><div class="deliver-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="deliver-text">Landing pages que geram clientes</span></div>
+      <div class="deliver-item reveal reveal-delay-1"><div class="deliver-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="deliver-text">Integração com WhatsApp</span></div>
+      <div class="deliver-item reveal reveal-delay-2"><div class="deliver-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="deliver-text">Integração com Google Maps</span></div>
+      <div class="deliver-item reveal reveal-delay-1"><div class="deliver-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="deliver-text">Design moderno e responsivo</span></div>
+      <div class="deliver-item reveal reveal-delay-2"><div class="deliver-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="deliver-text">Estrutura pensada para vendas</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="manifesto">
+  <div class="section-inner">
+    <div class="reveal"><p class="section-label">Manifesto</p></div>
+    <p class="manifesto-text reveal reveal-delay-1">Hoje, a primeira impressão de uma empresa não acontece na loja. Ela acontece na internet.</p>
+    <p class="manifesto-text reveal reveal-delay-2">Um site bem feito transmite confiança, profissionalismo e credibilidade. É o seu melhor vendedor — trabalhando 24 horas por dia.</p>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Próximo Passo</p>
+      <h2 class="section-title">Seu próximo cliente pode estar procurando você agora.</h2>
+      <p class="section-text">Se sua empresa ainda não tem um site profissional, você está perdendo oportunidades todos os dias.</p>
+    </div>
+    <a href="https://wa.me/5586998011376" target="_blank" class="cta-button-large reveal reveal-delay-2">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Conversar no WhatsApp
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p class="footer-signature reveal">Think Different.</p>
+  <p class="footer-copy reveal reveal-delay-1">© 2025 · Crafted with precision.</p>
+</footer>
+
+<script>
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hidden'), 800);
+  });
+  window.addEventListener('scroll', () => {
+    const p = document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight);
+    document.getElementById('scrollProgress').style.transform = `scaleX(${p})`;
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 80);
+    const hero = document.querySelector('.hero');
+    if (window.scrollY < window.innerHeight) hero.style.opacity = 1 - (window.scrollY / window.innerHeight) * 0.5;
+  });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
